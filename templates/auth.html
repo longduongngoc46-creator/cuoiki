@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign In - ExpenseTrack OCR</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body class="auth-body">
+    <div class="auth-card">
+        <div class="brand-row">
+            <div class="brand-logo">ET</div>
+            <div>
+                <h2 style="font-size:20px;">ExpenseTrack OCR</h2>
+                <p style="font-size:13px;color:#64748b;">Smart Expense Management with OCR & AI</p>
+            </div>
+        </div>
+        <div class="auth-tabs">
+            <button id="tab-login" class="active" onclick="switchAuth('login')">Sign In</button>
+            <button id="tab-reg" onclick="switchAuth('register')">Sign Up</button>
+        </div>
+        <form id="auth-form">
+            <div class="form-group" id="fullname-wrap" style="display:none;">
+                <label>Full Name</label>
+                <input type="text" id="full_name" placeholder="e.g. John Doe">
+            </div>
+            <div class="form-group">
+                <label>Username</label>
+                <input type="text" id="username" required value="{{ 'demo' if demo_mode else '' }}">
+            </div>
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" id="password" required value="{{ '123456' if demo_mode else '' }}">
+            </div>
+            <p id="auth-err" style="color:#ef4444;font-size:13px;margin-bottom:10px;"></p>
+            <button type="submit" class="btn btn-primary" style="width:100%;" id="submit-btn">Sign In</button>
+        </form>
+    </div>
+    <script>
+        let mode = 'login';
+        function switchAuth(m) {
+            mode = m;
+            document.getElementById('tab-login').classList.toggle('active', m === 'login');
+            document.getElementById('tab-reg').classList.toggle('active', m === 'register');
+            document.getElementById('fullname-wrap').style.display = m === 'register' ? 'block' : 'none';
+            document.getElementById('submit-btn').innerText = m === 'login' ? 'Sign In' : 'Create Account';
+            document.getElementById('auth-err').innerText = '';
+        }
+        document.getElementById('auth-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const payload = {
+                username: document.getElementById('username').value,
+                password: document.getElementById('password').value,
+                full_name: document.getElementById('full_name').value
+            };
+            const url = mode === 'login' ? '/api/login' : '/api/register';
+            const res = await fetch(url, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(payload)
+            });
+            const data = await res.json();
+            if (data.ok) {
+                window.location.href = '/';
+            } else {
+                document.getElementById('auth-err').innerText = data.error || 'An error occurred.';
+            }
+        });
+    </script>
+</body>
+</html>
